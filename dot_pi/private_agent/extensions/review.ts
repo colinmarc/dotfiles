@@ -47,6 +47,7 @@ let endReviewInProgress = false;
 let reviewLoopFixingEnabled = false;
 let reviewCustomInstructions: string | undefined = undefined;
 let reviewLoopInProgress = false;
+let toolsHiddenForReview: string[] = [];
 
 const REVIEW_STATE_TYPE = "review-session";
 const REVIEW_ANCHOR_TYPE = "review-anchor";
@@ -54,6 +55,7 @@ const REVIEW_SETTINGS_TYPE = "review-settings";
 const REVIEW_LOOP_MAX_ITERATIONS = 10;
 const REVIEW_LOOP_START_TIMEOUT_MS = 15000;
 const REVIEW_LOOP_START_POLL_MS = 50;
+const SESSION_HISTORY_TOOLS = ["session_search", "session_list", "session_read"];
 
 type ReviewSessionState = {
 	active: boolean;
@@ -780,6 +782,21 @@ export default function reviewExtension(pi: ExtensionAPI) {
 
 	pi.on("session_tree", (_event, ctx) => {
 		applyAllReviewState(ctx);
+	});
+
+	pi.on("before_agent_start", () => {
+		const active = pi.getActiveTools();
+		if (reviewOriginId) {
+			const toHide = active.filter((name) => SESSION_HISTORY_TOOLS.includes(name));
+			if (toHide.length === 0) return;
+			toolsHiddenForReview = [...new Set([...toolsHiddenForReview, ...toHide])];
+			pi.setActiveTools(active.filter((name) => !toHide.includes(name)));
+			return;
+		}
+
+		if (toolsHiddenForReview.length === 0) return;
+		pi.setActiveTools([...new Set([...active, ...toolsHiddenForReview])]);
+		toolsHiddenForReview = [];
 	});
 
 	/**

@@ -1,3 +1,13 @@
+Host bpln-local-dev
+    # IP of the apple/container VM; check with `container machine inspect bpln-local-dev`
+    HostName 192.168.64.4
+    IdentityFile ~/dev/bpln/all-events/.dotfiles/etc/localdev/ssh_key
+    IdentitiesOnly yes
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR
+    SendEnv BPLN_*
+
 Host *
   IdentityFile ~/.ssh/id_ecdsa_sk_rk_ssh-key
   AddKeysToAgent yes
